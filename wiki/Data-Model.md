@@ -13,7 +13,7 @@ A person in the company directory. May or may not have a `User` account (access 
 ## Warehouse and projects
 
 ### Item
-A warehouse material. Fields: `Name`, unique `Code`, `Quantity` (**warehouse** stock only), `Unit` (pcs, bag, m…), `Price` (list price), optional `ImageUrl`, `CreatedAt`. Low / out-of-stock alerts are worked out from `Quantity` (out ≤ 0, low ≤ 10).
+A warehouse material. Fields: `Name`, unique `Code`, `Quantity` (**warehouse** stock only), `Unit` (pcs, bag, m…), `Price` (list price), optional `PhotoName` (the photo's file on disk, under `Storage/uploads/item-photos`; never sent by the API, which sends `photoUrl` instead), `CreatedAt`. Low / out-of-stock alerts are worked out from `Quantity` (out ≤ 0, low ≤ 10).
 
 ### Project
 A site the company works on — the bucket project costs go into. Fields: `Name`, unique `Code`, `Status` (`Active` / `OnHold` / `Completed`), optional `Description`, `CreatedAt`.

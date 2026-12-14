@@ -42,18 +42,13 @@ Where CompanySystem is and where it's heading.
 **Sales**
 - **Customers & Sales** — orders, one-step deliveries through the stock lock, payments with a running balance, cancel and undo rules, a full history, Excel export, dashboard activity. See [[Sales]].
 - **Unpaid sales and the sales report** — a dashboard tile and an Owing filter for what customers owe; a managers-only report of revenue, profit and margin by customer, item and month.
+- **Item photos** — a photo per item, shrunk in the browser before upload, shown on the Store cards and next to sale and purchase lines.
 
 **Throughout** — bilingual EN/AR with RTL, dark/light theme, correct UTC times, phone-friendly layouts.
 
 ## 🔜 Next up
 
-- **Item photos** — upload and show a picture per item (`Item.ImageUrl` is already there).
-
-## 💡 Later ideas
-
-- Item **photo upload** (`Item.ImageUrl` is already there).
-- **Excel import** to bulk-create items.
-- Printable **stock-movement records** ("processes").
+- **Excel import** — create many items at once from a spreadsheet.
 
 ---
 

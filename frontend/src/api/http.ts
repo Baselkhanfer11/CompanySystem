@@ -87,6 +87,23 @@ async function download(url: string, filename: string): Promise<void> {
   setTimeout(() => URL.revokeObjectURL(href), 1000);
 }
 
+// Fetch a file (e.g. a photo) with the sign-in token attached, as a Blob. An <img>
+// can't send the token itself, so pictures are fetched this way and shown from memory.
+async function blob(url: string): Promise<Blob> {
+  const headers = new Headers();
+  const token = getToken();
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+
+  const res = await fetch(url, { headers });
+  if (res.status === 401) {
+    setToken(null);
+    window.dispatchEvent(new Event('auth:logout'));
+    throw new Error('Your session has expired. Please sign in again.');
+  }
+  if (!res.ok) throw new Error(`Couldn’t load the file (${res.status})`);
+  return res.blob();
+}
+
 export const api = {
   get: <T>(url: string) => request<T>(url),
   post: <T>(url: string, body: unknown) => request<T>(url, jsonInit('POST', body)),
@@ -96,4 +113,5 @@ export const api = {
   // the browser adds the correct multipart boundary automatically.
   postForm: <T>(url: string, form: FormData) => request<T>(url, { method: 'POST', body: form }),
   download,
+  blob,
 };

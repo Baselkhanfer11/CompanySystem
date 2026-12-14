@@ -1,17 +1,22 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDialog } from '../lib/useDialog';
 import { useI18n } from '../i18n/LanguageContext';
 import { numberOrNaN } from '../lib/format';
+import { shrinkPhoto } from '../lib/photos';
 import { UNITS } from '../lib/units';
 import type { Item, ItemInput } from '../types';
-import { XIcon } from './icons';
+import { ItemPhoto } from './ItemPhoto';
+import { UploadIcon, XIcon } from './icons';
+
+/** What to do with the item's photo when saving: a new picture, take it away, or leave it (null). */
+export type PhotoChange = Blob | 'remove' | null;
 
 interface Props {
   open: boolean;
   initial: Item | null; // null = create
   saving: boolean;
   onClose: () => void;
-  onSave: (data: ItemInput) => void;
+  onSave: (data: ItemInput, photo: PhotoChange) => void;
 }
 
 interface FormState {
@@ -41,6 +46,27 @@ function ItemForm({ initial, saving, onClose, onSave }: Props) {
   );
   const [error, setError] = useState('');
 
+  // ---- photo ----
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [photo, setPhoto] = useState<PhotoChange>(null);
+  const [preview, setPreview] = useState<string | null>(null); // the newly chosen picture
+  const [reading, setReading] = useState(false);
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+
+  const choosePhoto = async (file: File | undefined) => {
+    if (!file) return;
+    setReading(true);
+    const small = await shrinkPhoto(file);
+    setReading(false);
+    if (fileInput.current) fileInput.current.value = ''; // the same file can be chosen again
+    if (!small) return setError(t('itemModal.photoBad'));
+    setError('');
+    setPhoto(small);
+    setPreview(URL.createObjectURL(small));
+  };
+  const removePhoto = () => { setPhoto(initial?.photoUrl ? 'remove' : null); setPreview(null); };
+  const hasPhoto = preview !== null || (photo !== 'remove' && !!initial?.photoUrl);
+
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   const submit = () => {
@@ -53,7 +79,7 @@ function ItemForm({ initial, saving, onClose, onSave }: Props) {
     if (!Number.isInteger(quantity) || quantity < 0) return setError(t('itemModal.qtyInvalid'));
     if (!Number.isFinite(price) || price < 0) return setError(t('itemModal.priceInvalid'));
 
-    onSave({ name: form.name.trim(), code: form.code.trim(), quantity, unit: form.unit, price, quantityWas: initial?.quantity });
+    onSave({ name: form.name.trim(), code: form.code.trim(), quantity, unit: form.unit, price, quantityWas: initial?.quantity }, photo);
   };
 
   return (
@@ -68,6 +94,29 @@ function ItemForm({ initial, saving, onClose, onSave }: Props) {
         </div>
 
         <div className="modal-body">
+          <div className="field">
+            <label>{t('itemModal.photo')}</label>
+            <div className="photo-pick">
+              <div className="item-logo">
+                {preview ? <img src={preview} alt={form.name} /> : <ItemPhoto url={photo === 'remove' ? null : initial?.photoUrl} name={form.name} />}
+              </div>
+              <div>
+                <div className="photo-actions">
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => fileInput.current?.click()} disabled={saving || reading}>
+                    {reading ? <span className="spinner" /> : <UploadIcon />} {hasPhoto ? t('itemModal.changePhoto') : t('itemModal.choosePhoto')}
+                  </button>
+                  {hasPhoto && (
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={removePhoto} disabled={saving || reading}>
+                      {t('itemModal.removePhoto')}
+                    </button>
+                  )}
+                </div>
+                <div className="field-hint">{t('itemModal.photoHint')}</div>
+              </div>
+              <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => void choosePhoto(e.target.files?.[0])} />
+            </div>
+          </div>
+
           <div className="field">
             <label>{t('itemModal.name')} <span className="req">*</span></label>
             <input className="input" autoFocus autoComplete="off" placeholder={t('itemModal.namePlaceholder')} value={form.name} onChange={(e) => set('name', e.target.value)} />

@@ -8,7 +8,8 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ExportButton } from '../components/ExportButton';
 import { AlertIcon, BoxesIcon, EditIcon, MapPinIcon, PlusIcon, TrashIcon, TrendingIcon } from '../components/icons';
 import { ItemLocationsModal } from '../components/ItemLocationsModal';
-import { ItemModal } from '../components/ItemModal';
+import { ItemModal, type PhotoChange } from '../components/ItemModal';
+import { ItemPhoto } from '../components/ItemPhoto';
 import { PriceHistoryModal } from '../components/PriceHistoryModal';
 import { LoadError } from '../components/States';
 import { useToast } from '../components/toast';
@@ -79,18 +80,27 @@ export function StorePage() {
   const openCreate = () => { setEditing(null); setModalOpen(true); };
   const openEdit = (i: Item) => { setEditing(i); setModalOpen(true); };
 
-  const handleSave = async (data: ItemInput) => {
+  const handleSave = async (data: ItemInput, photo: PhotoChange) => {
     setSaving(true);
+    let id = editing?.id;
     try {
-      if (editing) { await itemsApi.update(editing.id, data); toast('success', t('store.updated')); }
-      else { await itemsApi.create(data); toast('success', t('store.added')); }
-      setModalOpen(false);
-      itemsChanged();
+      if (editing) await itemsApi.update(editing.id, data);
+      else id = (await itemsApi.create(data)).id;
     } catch (e) {
       toast('error', (e as Error).message);
       itemsChanged(); // e.g. the stock moved meanwhile: reopening shows the new count
+      setSaving(false);
+      return;
     }
-    finally { setSaving(false); }
+    // The item is saved; the photo follows. If only the photo fails, say so — the rest stays saved.
+    try {
+      if (photo instanceof Blob) await itemsApi.setPhoto(id!, photo);
+      else if (photo === 'remove') await itemsApi.removePhoto(id!);
+      toast('success', editing ? t('store.updated') : t('store.added'));
+    } catch (e) { toast('error', t('store.photoFailed', { reason: (e as Error).message })); }
+    setModalOpen(false);
+    itemsChanged();
+    setSaving(false);
   };
 
   const handleDelete = async () => {
@@ -153,7 +163,7 @@ export function StorePage() {
             return (
               <div key={i.id} className="item-card rise">
                 <div className="item-logo">
-                  {i.imageUrl ? <img src={i.imageUrl} alt={i.name} /> : <BoxesIcon />}
+                  <ItemPhoto url={i.photoUrl} name={i.name} />
                   {manage && (
                     <div className="item-actions">
                       <button className="act-btn" onClick={() => openEdit(i)} aria-label={t('common.edit')} data-tip={t('common.edit')}><EditIcon /></button>

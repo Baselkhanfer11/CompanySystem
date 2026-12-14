@@ -12,8 +12,9 @@ namespace CompanySystem.Api.Controllers;
 [ApiController]
 [Authorize] // must be logged in to reach any endpoint here
 [Route("api/[controller]")] // → /api/items
-public class ItemsController(AppDbContext db, StockService stock) : ControllerBase
+public class ItemsController(AppDbContext db, StockService stock, FileStorage storage) : ControllerBase
 {
+    private const string PhotoFolder = "item-photos";
     // GET /api/items  → list all items
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Item>>> GetAll()
@@ -101,6 +102,66 @@ public class ItemsController(AppDbContext db, StockService stock) : ControllerBa
 
         db.Items.Remove(item);
         await db.SaveChangesAsync();
+        if (item.PhotoName is not null) storage.Delete(item.PhotoName); // after the row is gone
+        return NoContent();
+    }
+
+    // GET /api/items/5/photo  → the item's photo (anyone signed in). The link
+    // carries the photo's own name (?v=…), so it can be cached for good.
+    [HttpGet("{id:int}/photo")]
+    public async Task<IActionResult> GetPhoto(int id)
+    {
+        var name = await db.Items.Where(i => i.Id == id).Select(i => i.PhotoName).FirstOrDefaultAsync();
+        if (name is null) return NotFound();
+        var stream = storage.OpenRead(name);
+        if (stream is null) return NotFound();
+
+        Response.Headers.CacheControl = "private, max-age=31536000, immutable";
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        return File(stream, ImageRules.ContentTypeFor(name));
+    }
+
+    // POST /api/items/5/photo  → add or replace the item's photo (managers + procurement).
+    // Form field "photo": a JPEG, PNG or WebP picture, up to 2 MB.
+    [Authorize(Roles = Roles.Procurement)]
+    [HttpPost("{id:int}/photo")]
+    [RequestSizeLimit(ImageRules.MaxBytes + 64 * 1024)] // refused before it's read, not after
+    public async Task<ActionResult<Item>> SetPhoto(int id, IFormFile? photo)
+    {
+        var item = await db.Items.FindAsync(id);
+        if (item is null) return NotFound();
+
+        if (photo is null || photo.Length == 0)
+            return BadRequest(new { message = "Choose a picture to upload." });
+        if (photo.Length > ImageRules.MaxBytes)
+            return BadRequest(new { message = "The picture is too large (max 2 MB)." });
+
+        using var buffer = new MemoryStream();
+        await photo.CopyToAsync(buffer);
+        var bytes = buffer.ToArray();
+        if (ImageRules.Detect(bytes) is not { } kind)
+            return BadRequest(new { message = "Only JPEG, PNG or WebP pictures can be used." });
+
+        var old = item.PhotoName;
+        item.PhotoName = await storage.SaveAsync(bytes, PhotoFolder, kind.Extension);
+        await db.SaveChangesAsync();
+        if (old is not null) storage.Delete(old); // only once the new one is saved
+        return Ok(item);
+    }
+
+    // DELETE /api/items/5/photo  → remove the item's photo (managers + procurement).
+    [Authorize(Roles = Roles.Procurement)]
+    [HttpDelete("{id:int}/photo")]
+    public async Task<IActionResult> RemovePhoto(int id)
+    {
+        var item = await db.Items.FindAsync(id);
+        if (item is null) return NotFound();
+        if (item.PhotoName is null) return NoContent();
+
+        var old = item.PhotoName;
+        item.PhotoName = null;
+        await db.SaveChangesAsync();
+        storage.Delete(old);
         return NoContent();
     }
 

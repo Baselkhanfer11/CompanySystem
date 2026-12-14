@@ -304,6 +304,13 @@ const en: Dict = {
   'itemModal.qtyInvalid': 'Quantity must be a whole number, 0 or more.',
   'itemModal.priceInvalid': 'Price is required (0 or more).',
   'itemModal.create': 'Create item',
+  'itemModal.photo': 'Photo',
+  'itemModal.choosePhoto': 'Choose photo',
+  'itemModal.changePhoto': 'Change photo',
+  'itemModal.removePhoto': 'Remove',
+  'itemModal.photoHint': 'JPEG, PNG or WebP. Big photos are made smaller before uploading.',
+  'itemModal.photoBad': 'That file isn’t a picture this browser can read. Try a JPEG or PNG.',
+  'store.photoFailed': 'The item was saved, but the photo wasn’t: {reason}',
 
   // Projects page
   'project.title': 'Projects',
@@ -1391,6 +1398,13 @@ const ar: Dict = {
   'itemModal.qtyInvalid': 'يجب أن تكون الكمية عددًا صحيحًا، 0 أو أكثر.',
   'itemModal.priceInvalid': 'السعر مطلوب (0 أو أكثر).',
   'itemModal.create': 'إنشاء الصنف',
+  'itemModal.photo': 'الصورة',
+  'itemModal.choosePhoto': 'اختيار صورة',
+  'itemModal.changePhoto': 'تغيير الصورة',
+  'itemModal.removePhoto': 'إزالة',
+  'itemModal.photoHint': 'JPEG أو PNG أو WebP. تُصغَّر الصور الكبيرة قبل الرفع.',
+  'itemModal.photoBad': 'هذا الملف ليس صورة يستطيع المتصفح قراءتها. جرّب JPEG أو PNG.',
+  'store.photoFailed': 'تم حفظ الصنف، لكن لم تُحفظ الصورة: {reason}',
 
   // Projects page
   'project.title': 'المشاريع',

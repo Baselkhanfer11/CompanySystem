@@ -58,7 +58,10 @@ See [[Roles and Permissions]] for the roles themselves.
 | GET | `/api/items/{id}` | Any | One item |
 | POST | `/api/items` | Procurement | Create (code must be unique) |
 | PUT | `/api/items/{id}` | Procurement | Update |
-| DELETE | `/api/items/{id}` | Procurement | Delete (refused if it's used on a purchase, movement or plan) |
+| DELETE | `/api/items/{id}` | Procurement | Delete (refused if it's used on a purchase, sale, movement or plan); its photo goes too |
+| GET | `/api/items/{id}/photo?v=…` | Any | The item's photo. Use the `photoUrl` the item carries: it changes whenever the photo does, so it's cached for good |
+| POST | `/api/items/{id}/photo` | Procurement | Add or replace the photo — form field `photo`: a JPEG, PNG or WebP, up to 2 MB (checked by its content, not its name) |
+| DELETE | `/api/items/{id}/photo` | Procurement | Remove the photo |
 
 ## Projects
 

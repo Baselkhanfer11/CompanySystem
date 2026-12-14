@@ -8,4 +8,11 @@ export const itemsApi = {
   create: (data: ItemInput) => api.post<Item>(BASE, data),
   update: (id: number, data: ItemInput) => api.put<void>(`${BASE}/${id}`, data),
   remove: (id: number) => api.del<void>(`${BASE}/${id}`),
+  // A JPEG, PNG or WebP picture, up to 2 MB (see lib/photos.ts, which shrinks it first).
+  setPhoto: (id: number, photo: Blob) => {
+    const form = new FormData();
+    form.append('photo', photo, photo.type === 'image/png' ? 'photo.png' : 'photo.jpg');
+    return api.postForm<Item>(`${BASE}/${id}/photo`, form);
+  },
+  removePhoto: (id: number) => api.del<void>(`${BASE}/${id}/photo`),
 };

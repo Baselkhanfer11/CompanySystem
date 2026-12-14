@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 using System.ComponentModel.DataAnnotations;
 using CompanySystem.Api.Services;
 using CompanySystem.Api.Json;
@@ -27,9 +29,17 @@ public class Item
     [BuyingPrice] // hidden from people who may not see prices (Json/MoneyVisibility.cs)
     public decimal Price { get; set; }
 
-    // Optional logo/photo for the item (set later via image upload).
-    [MaxLength(TextLimits.Url)]
-    public string? ImageUrl { get; set; }
+    // The item's photo on disk (see FileStorage), or null. Internal: the API
+    // never sends it — it sends PhotoUrl instead.
+    [JsonIgnore]
+    [MaxLength(TextLimits.Short)]
+    public string? PhotoName { get; set; }
+
+    // Where the photo is served (GET /api/items/{id}/photo), or null. The file's
+    // own name is in the link, so a new photo gets a new link and a browser never
+    // keeps showing the old one.
+    [NotMapped]
+    public string? PhotoUrl => PhotoName is null ? null : $"/api/items/{Id}/photo?v={Path.GetFileNameWithoutExtension(PhotoName)}";
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

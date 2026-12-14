@@ -2,6 +2,7 @@ import { useCallback, useState, type ReactNode } from 'react';
 import { useDialog } from '../lib/useDialog';
 import { salesApi } from '../api/sales';
 import { useMoney } from '../auth/useMoney';
+import { useItems } from '../data/ItemsContext';
 import { salesChanged } from '../data/queries';
 import { useI18n } from '../i18n/LanguageContext';
 import { useCached } from '../lib/cache';
@@ -9,6 +10,7 @@ import { formatDay, formatDateTime, formatMoney, formatTimeAgo, formatUnitMoney,
 import { PAYMENT_STATUS_BADGE, SALE_STATUS_BADGE } from '../lib/sales';
 import type { SaleAction, SaleChange, SaleDetail } from '../types';
 import { CheckIcon, EditIcon, PlusIcon, TrashIcon, TrendingIcon, TruckIcon, UndoIcon, WalletIcon, XIcon } from './icons';
+import { ItemPhoto } from './ItemPhoto';
 import { useToast } from './toast';
 
 interface Props {
@@ -73,6 +75,9 @@ function SaleDetailView({ saleId, onClose, onEdit, managePayments }: Props & { s
   const { t, dir } = useI18n();
   const toast = useToast();
   const { prices } = useMoney(); // employees see no money
+  // Each line's photo, from the shared items list (already loaded for the Store and the forms).
+  const { items } = useItems();
+  const photoOf = new Map(items.map((i) => [i.id, i.photoUrl]));
   const fetchDetail = useCallback(() => salesApi.getById(saleId), [saleId]);
   const { data: detail, loading, error, refresh } = useCached(`sale:${saleId}`, fetchDetail, 0);
 
@@ -187,8 +192,13 @@ function SaleDetailView({ saleId, onClose, onEdit, managePayments }: Props & { s
                     {detail.items.map((li) => (
                       <tr key={li.id}>
                         <td>
-                          <div className="name">{li.itemName}</div>
-                          <div className="email">{li.itemCode}</div>
+                          <div className="line-with-thumb">
+                            <ItemPhoto url={photoOf.get(li.itemId)} name={li.itemName} size={36} />
+                            <div>
+                              <div className="name">{li.itemName}</div>
+                              <div className="email">{li.itemCode}</div>
+                            </div>
+                          </div>
                         </td>
                         <td className="num">{li.quantity} {li.unit}</td>
                         {prices && <td className="num">{formatUnitMoney(li.unitPrice)}</td>}

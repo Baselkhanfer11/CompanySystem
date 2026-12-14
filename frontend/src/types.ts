@@ -64,7 +64,7 @@ export interface Item {
   quantity: number;
   unit: string;
   price?: number;
-  imageUrl?: string | null;
+  photoUrl?: string | null; // GET it with the sign-in (see lib/photos.ts)
   createdAt: string;
 }
 

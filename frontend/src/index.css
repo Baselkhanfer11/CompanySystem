@@ -495,6 +495,15 @@ table.data tbody tr:last-child td { border-bottom: none; }
 .item-card:hover { transform: translateY(-3px); border-color: var(--border-strong); }
 .item-logo { position: relative; height: 120px; border-radius: var(--radius-md); background: linear-gradient(135deg, rgba(124,108,255,0.12), rgba(51,214,230,0.06)); border: 1px solid var(--border); display: grid; place-items: center; overflow: hidden; margin-bottom: var(--sp-3); }
 .item-logo img { width: 100%; height: 100%; object-fit: cover; }
+/* A small square photo next to a line in a table (falls back to the box icon) */
+.item-thumb { flex: none; display: inline-grid; place-items: center; overflow: hidden; border-radius: var(--radius-xs); border: 1px solid var(--border); background: linear-gradient(135deg, rgba(124,108,255,0.12), rgba(51,214,230,0.06)); }
+.item-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.item-thumb > svg { width: 55%; height: 55%; color: var(--accent-2); opacity: 0.7; }
+.line-with-thumb { display: flex; align-items: center; gap: 10px; }
+/* The photo picker in the item form */
+.photo-pick { display: flex; align-items: center; gap: 14px; }
+.photo-pick .item-logo { width: 96px; height: 96px; margin: 0; flex: none; }
+.photo-pick .photo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .item-logo > svg { width: 44px; height: 44px; color: var(--accent-2); opacity: 0.7; }
 .item-actions { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; opacity: 0; transition: opacity 0.15s; }
 .item-card:hover .item-actions { opacity: 1; }

@@ -10,7 +10,7 @@
 
 - 🏠 **Dashboard** — one screen with this month's project costs, open projects and how far their material plans are, what needs attention, and the latest activity.
 - 👥 **Employees** — a staff directory, and login access granted per person.
-- 📦 **Store / Items** — warehouse materials with prices, units and low / out-of-stock alerts, plus where each item is (warehouse vs. sites).
+- 📦 **Store / Items** — warehouse materials with photos, prices, units and low / out-of-stock alerts, plus where each item is (warehouse vs. sites).
 - 🏗️ **Projects** — every site is a project, with a unique code, a status and a **material plan**.
 - 🚚 **Suppliers & Purchases** — who the company buys from, every invoice line, delivered to the warehouse or straight to a site. Purchases can be edited (with a full change history) or deleted, and stock is protected both ways.
 - 💲 **Price history** — what each supplier charged for each item, and who's cheapest right now. New purchases suggest the cheapest supplier.

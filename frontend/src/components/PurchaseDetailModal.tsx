@@ -2,11 +2,13 @@ import { useCallback } from 'react';
 import { useDialog } from '../lib/useDialog';
 import { purchasesApi } from '../api/purchases';
 import { useMoney } from '../auth/useMoney';
+import { useItems } from '../data/ItemsContext';
 import { useI18n } from '../i18n/LanguageContext';
 import { useCached } from '../lib/cache';
 import { formatDay, formatDateTime, formatMoney, formatTimeAgo, formatUnitMoney } from '../lib/format';
 import type { PurchaseChange, PurchaseDetail } from '../types';
 import { EditIcon, ReceiptIcon, TrashIcon, XIcon } from './icons';
+import { ItemPhoto } from './ItemPhoto';
 
 interface Props {
   open: boolean;
@@ -62,6 +64,9 @@ function PurchaseDetailView({ purchaseId, onClose, onEdit }: Props & { purchaseI
   const dialog = useDialog(onClose);
   const { t, dir } = useI18n();
   const { prices } = useMoney(); // employees see no prices
+  // Each line's photo, from the shared items list (already loaded for the Store and the forms).
+  const { items } = useItems();
+  const photoOf = new Map(items.map((i) => [i.id, i.photoUrl]));
   const fetchDetail = useCallback(() => purchasesApi.getById(purchaseId), [purchaseId]);
   const { data: detail, loading, error } = useCached(`purchase:${purchaseId}`, fetchDetail, 0);
 
@@ -127,8 +132,13 @@ function PurchaseDetailView({ purchaseId, onClose, onEdit }: Props & { purchaseI
                     {detail.items.map((li) => (
                       <tr key={li.id}>
                         <td>
-                          <div className="name">{li.itemName}</div>
-                          <div className="email">{li.itemCode}</div>
+                          <div className="line-with-thumb">
+                            <ItemPhoto url={photoOf.get(li.itemId)} name={li.itemName} size={36} />
+                            <div>
+                              <div className="name">{li.itemName}</div>
+                              <div className="email">{li.itemCode}</div>
+                            </div>
+                          </div>
                         </td>
                         <td className="num">{li.quantity} {li.unit}</td>
                         {prices && <td className="num">{formatUnitMoney(li.unitPrice)}</td>}

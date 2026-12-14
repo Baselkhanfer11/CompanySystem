@@ -27,6 +27,19 @@ public class FileStorage
         return storedName;
     }
 
+    /// <summary>
+    /// Saves already-read content under a new unique name in a sub-folder, with the
+    /// extension given (not one taken from what the user called the file), and
+    /// returns that stored name, e.g. "item-photos/3f2a….jpg".
+    /// </summary>
+    public async Task<string> SaveAsync(byte[] content, string folder, string extension)
+    {
+        Directory.CreateDirectory(Path.Combine(_root, folder));
+        var storedName = $"{folder}/{Guid.NewGuid():N}{extension}";
+        await File.WriteAllBytesAsync(PathFor(storedName), content);
+        return storedName;
+    }
+
     /// <summary>The absolute path of a stored file.</summary>
     public string PathFor(string storedName) => Path.Combine(_root, storedName);
 
